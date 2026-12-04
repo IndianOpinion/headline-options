@@ -4,11 +4,14 @@
  * Score headlines with no WordPress and no model call.
  *
  * Run: php examples/score-without-wordpress.php
+ *
+ * Works on a fresh clone: bootstrap.php uses vendor/autoload.php after a
+ * `composer install` and its own autoloader when there is no vendor/.
  */
 
 declare(strict_types=1);
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../bootstrap.php';
 
 use IndianOpinion\HeadlineOptions\Scoring\ScorerFactory;
 use IndianOpinion\HeadlineOptions\Settings;

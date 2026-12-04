@@ -52,7 +52,7 @@ require_once __DIR__ . '/headline-options/headline-options.php';
 4. Open a post. The **Headline options** panel sits in the document sidebar. Click **Suggest headlines**. Each candidate shows its score, band and a "Why" list; **Use** puts it in the title field of the editor, unsaved. Save the post yourself when you are happy.
 5. Type any headline in **Score your own headline** to score it for free.
 
-Score without WordPress (runs as is): `php examples/score-without-wordpress.php`.
+Score without WordPress (runs as is, no `composer install` needed): `php examples/score-without-wordpress.php`.
 
 ## Configuration
 
