@@ -122,6 +122,13 @@ including the rulings on the open questions of `docs/PRD.md` section 13.
   name, so the rule never passes by default (lesson 14.5). In a mostly-caps
   headline capitalisation says nothing, so only tags and known entities
   count there; the shouting rule handles the caps.
+- **First word.** Case 41 skips the headline's first word when looking for
+  capitalised runs: it is capitalised in every headline, so case says
+  nothing about it there. A first-word name is still checked when it is an
+  acronym, a tag or category, a known entity or a name the model listed.
+  Counting every first word would fail headlines that open with "Why",
+  "After", "Inside" or "Explained" whenever the article does not use that
+  word, and a plain-rule check cannot tell those from a name.
 - **Capitalised runs.** A run like "Reserve Bank Governor" is supported when
   the whole phrase is in the article, or when every word in it is. This
   keeps Title Case headlines from failing on every word.
