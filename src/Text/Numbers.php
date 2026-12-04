@@ -12,10 +12,21 @@ namespace IndianOpinion\HeadlineOptions\Text;
  * thin or narrow no-break space (`1 200`). Everything else is compared as
  * written, so a decimal comma (`3,5`) stays `3,5` and never becomes `35`.
  * Numbers are never parsed as floats.
+ *
+ * Digits with a letter or combining mark directly on their left are part of a
+ * name, not a figure: `COVID19`, `iPhone16`, `G20`, `Q3`, `H1N1`. The one
+ * exception is a currency abbreviation (`Rs500`, `Re1`, `INR500`), which
+ * makes the digits an amount. Letters on the right (`10km`, `2nd`, `1990s`,
+ * `5G`) and any separator on the left (`COVID-19`, `Rs.500`, `₹500`) leave
+ * the number in place.
  */
 final class Numbers
 {
-    private const PATTERN = '/(?<![\d])(?:'
+    private const PATTERN = '/(?:'
+        . '(?<![\d\p{L}\p{M}])'
+        . '|(?<=(?<![\p{L}\p{M}])(?:[Rr][Ss]|Re))'
+        . '|(?<=(?<![\p{L}\p{M}])(?:INR|USD|EUR|GBP))'
+        . ')(?:'
         . '(?<indian>\d{1,2}(?:,\d{2})+,\d{3})'
         . '|(?<western>\d{1,3}(?:,\d{3})+)'
         . '|(?<spaced>\d{1,3}(?:[\x{2009}\x{202F}]\d{3})+)'

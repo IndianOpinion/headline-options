@@ -153,6 +153,23 @@ final class RulesTest extends TestCase
         self::assertStringContainsString('1997 (year)', $year->reason);
     }
 
+    public function testT38DigitsGluedToLettersAreNotFigures(): void
+    {
+        // Issue 9: "COVID19" is a name. Before the fix it read as the figure 19.
+        $body = 'Covid cases rise sharply in the city today, health officials said. Hospitals are on alert.';
+        $r = $this->score('COVID19 cases rise sharply in the city today now', $body);
+        self::assertSame('na', $this->rule($r, 'numeral_presence')->status->value);
+        self::assertSame('na', $this->rule($r, 'numeral_support')->status->value);
+        // The reverse error: a "19" glued into the article no longer supports a headline figure.
+        $reverse = $this->rule($this->score('19 new cases reported in the city', 'The COVID19 ward in the city is full.'), 'numeral_support');
+        self::assertSame('fail', $reverse->status->value);
+        self::assertStringContainsString('19', $reverse->reason);
+        // A real figure is still checked, and a rupee amount still counts.
+        self::assertSame('pass', $this->rule($this->score('12 dead in city fire', 'Officials said 12 people died.'), 'numeral_support')->status->value);
+        self::assertSame('fail', $this->rule($this->score('Rs500 fine for littering', 'A fine of Rs 200 applies.'), 'numeral_support')->status->value);
+        self::assertSame('pass', $this->rule($this->score('Rs500 fine for littering', 'A fine of Rs 500 applies.'), 'numeral_support')->status->value);
+    }
+
     public function testT39EntitySupport(): void
     {
         $fail = $this->rule($this->score('Reserve Bank holds rates as Modi visits Mumbai'), 'entity_support');

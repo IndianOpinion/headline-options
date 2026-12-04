@@ -160,6 +160,7 @@ Exit codes: 0 success, 1 error, 3 disabled, 4 capped.
 
 - Entities are found by plain rules, not by a model. In scripts without case (Devanagari, Bengali, Tamil, Arabic and the like) only tags, categories, Latin words, the names you supply through `headline_options_known_entities`, and the names the model lists with its candidates are checked. A headline you type yourself has no model list, and a name the model uses without listing it is not checked; when no name is found the rule is not applicable.
 - The clickbait, withheld-subject and number-word lists are English only in 0.1.0. Add yours through the filters (see [`examples/language-lists.php`](examples/language-lists.php)).
+- Digits glued to letters on their left are read as part of a name, not as a number: `COVID19`, `iPhone16`, `G20`, `Q3` and `FY26` are not checked. A currency abbreviation is the exception (`Rs500`, `Re1`, `INR500` count as 500 and 1). Letters on the right (`10km`, `2nd`, `1990s`, `5G`) and a hyphen (`COVID-19`) leave the number in place, and the same reading is applied to the article, so `5G` in both matches.
 - `3,500` is read as three thousand five hundred. A decimal comma is kept only when the digits after it are not a group of three.
 - Without ext-intl, length is code points less combining marks and format characters, which is close to but not exactly what a reader sees for some conjuncts.
 - The script check needs script-share. Without it the rule is not applicable and the settings screen says so.

@@ -9,6 +9,7 @@ use IndianOpinion\HeadlineOptions\Text\Numbers;
 use IndianOpinion\HeadlineOptions\Text\PlainText;
 use IndianOpinion\HeadlineOptions\Text\Trimmer;
 use IndianOpinion\HeadlineOptions\Text\Utf8;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,6 +103,62 @@ final class TextTest extends TestCase
         self::assertSame(['6.5'], Numbers::digitTokens('₹6.5%'));
         self::assertTrue(Numbers::isYear('2026'));
         self::assertFalse(Numbers::isYear('2200'));
+    }
+
+    /**
+     * Digits glued to letters (issue 9). The rule: digits with a letter or mark
+     * directly on their left are part of a name, unless that letter run is a
+     * currency abbreviation. Letters on the right (a unit, an ordinal, a
+     * decade) leave the number in place. A separator (space, hyphen, dot,
+     * symbol) always leaves it in place.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function gluedDigits(): array
+    {
+        return [
+            // Letters on the left: a name, label or model, not a figure.
+            'strain name COVID19' => ['COVID19 cases rise', []],
+            'product model iPhone16' => ['iPhone16 launched today', []],
+            'slogan BJP4U' => ['BJP4U campaign', []],
+            'virus H1N1, both runs glued' => ['H1N1 cases', []],
+            'group name G20' => ['G20 summit opens', []],
+            'quarter label Q3, the article may say "third quarter"' => ['Q3 profit up 20%', ['20']],
+            'fiscal year label FY26, the article may say "2025-26"' => ['FY26 budget', []],
+            'aircraft model A320' => ['A320 grounded', []],
+            'caseless script word glued to digits' => ['कोविड19 मामले', []],
+            // Currency abbreviation on the left: an amount, so a figure to check.
+            'rupees Rs500' => ['Rs500 fine', ['500']],
+            'rupees RS500' => ['RS500 fine', ['500']],
+            'one rupee Re1' => ['Re1 coin', ['1']],
+            'rupees with Indian grouping' => ['Rs1,00,000 bonus', ['100000']],
+            'currency code INR500' => ['INR500 fine', ['500']],
+            'currency code USD5bn' => ['USD5bn deal', ['5']],
+            'currency letters inside a longer word are not a prefix' => ['MRS500 tag', []],
+            // Symbol or punctuation on the left: unchanged, still a figure.
+            'rupee sign' => ['₹500 fine', ['500']],
+            'dollar sign' => ['$5bn deal', ['5']],
+            'Rs. with a dot' => ['Rs.500 fine', ['500']],
+            'hyphen keeps the number, as in post-2014 or top-10' => ['COVID-19 cases', ['19']],
+            // Letters on the right: a unit, ordinal or decade on a real figure.
+            'unit 10km' => ['10km march', ['10']],
+            'ordinal 2nd' => ['2nd Test', ['2']],
+            'decade 1990s' => ['1990s boom', ['1990']],
+            'crore 500cr' => ['500cr scam', ['500']],
+            '5G stays a number: the same token in the article matches it' => ['5G rollout', ['5']],
+            // Plain figures are untouched.
+            'standalone figure' => ['12 dead', ['12']],
+            'figure after a word and a space' => ['Toll rises to 12', ['12']],
+        ];
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('gluedDigits')]
+    public function testT38DigitsGluedToLetters(string $text, array $expected): void
+    {
+        self::assertSame($expected, Numbers::digitTokens($text));
     }
 
     public function testDigitValueWithoutIntlUsesRunOffset(): void

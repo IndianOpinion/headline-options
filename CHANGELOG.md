@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Digits glued to letters on their left (`COVID19`, `iPhone16`, `G20`, `Q3`)
+  are no longer read as numbers, so the numeral rules stop crediting and
+  failing on them. A currency abbreviation (`Rs500`, `INR500`) still makes
+  an amount. Applies to headline and article alike.
+
 ## [0.1.0] - 2026-11-18
 
 ### Added
