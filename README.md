@@ -124,7 +124,7 @@ Each rule says pass, warn, fail or not applicable, with a one-line reason. Pass 
 | `withheld_subject` | 5 | "This is why...", "They did it..." or a trailing question mark warns |
 | `numeral_presence` | 5 | A specific number earns a small bonus; none is not applicable |
 | `numeral_support` | 20 | Every number in the headline appears in the article, compared as digit strings after native digits are mapped and grouping (`1,200`, `1,00,000`) removed |
-| `entity_support` | 20 | Every name (capitalised run, acronym, tag or category name, known entity) appears in the article |
+| `entity_support` | 20 | Every name appears in the article. Names are capitalised runs not at the start of the headline, acronyms anywhere, tag and category names, known entities and the names the model lists |
 | `shouting` | 5 | Two or more caps words that are not acronyms in the article warn; mostly caps fails |
 | `punctuation` | 5 | `!!`, `?!`, `...`, an ellipsis or a trailing `!` warns |
 | `emoji` | 5 | Emoji, pictographs and styled letters fail; currency and the degree sign pass |
@@ -158,6 +158,7 @@ Exit codes: 0 success, 1 error, 3 disabled, 4 capped.
 
 ## Limitations
 
+- The first word of a headline is not taken as a name just because it has a capital, since every headline starts with one. "Modi announces new scheme" is checked for Modi only when Modi is a tag, a category, a known entity or a name the model listed; an acronym in first place ("RBI holds rates") is always checked. When nothing else is found the rule is not applicable, never a pass.
 - Entities are found by plain rules, not by a model. In scripts without case (Devanagari, Bengali, Tamil, Arabic and the like) only tags, categories, Latin words, the names you supply through `headline_options_known_entities`, and the names the model lists with its candidates are checked. A headline you type yourself has no model list, and a name the model uses without listing it is not checked; when no name is found the rule is not applicable.
 - The clickbait, withheld-subject and number-word lists are English only in 0.1.0. Add yours through the filters (see [`examples/language-lists.php`](examples/language-lists.php)).
 - `3,500` is read as three thousand five hundred. A decimal comma is kept only when the digits after it are not a group of three.

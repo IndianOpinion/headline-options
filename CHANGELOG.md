@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- README: the `entity_support` row now says capitalised runs count only when
+  not at the start of the headline, as PRD case 41 specifies, and a
+  Limitations entry explains how a first-word name is still checked.
+
 ## [0.1.0] - 2026-11-18
 
 ### Added

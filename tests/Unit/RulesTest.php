@@ -166,6 +166,31 @@ final class RulesTest extends TestCase
         self::assertSame('pass', $tagInBody->status->value);
     }
 
+    public function testT39FirstWordIsNotANameByCapitalAlone(): void
+    {
+        // Case 41: capitalised runs count only when not at the start, because
+        // every headline's first word is capitalised. Issue 8 asked for this to
+        // change; the PRD keeps it, so this test pins it.
+        $body = 'The government announced a new scheme for farmers today. Officials said details will follow.';
+        $headline = 'Modi announces new scheme for farmers today';
+        $alone = $this->rule($this->score($headline, $body), 'entity_support');
+        self::assertSame('na', $alone->status->value);
+        self::assertSame('No name found in the headline.', $alone->reason);
+        // The same name later in the headline is a capitalised run and is checked.
+        $later = $this->rule($this->score('New scheme for farmers announced by Modi today', $body), 'entity_support');
+        self::assertSame('fail', $later->status->value);
+        self::assertSame('Not in the article: Modi.', $later->reason);
+        // A first-word name is checked when it is a tag, a known entity or an acronym.
+        $tagged = $this->rule($this->score($headline, $body, ['Modi']), 'entity_support');
+        self::assertSame('fail', $tagged->status->value);
+        self::assertSame('Not in the article: Modi.', $tagged->reason);
+        $factory = new ScorerFactory(new Settings());
+        $known = $factory->create('en_US')->score($headline, $factory->article($body, 'en_US', [], [], '', ['Modi']));
+        self::assertSame('Not in the article: Modi.', $this->rule($known, 'entity_support')->reason);
+        self::assertSame('pass', $this->rule($this->score($headline, 'Modi said the government announced a new scheme.', ['Modi']), 'entity_support')->status->value);
+        self::assertSame('fail', $this->rule($this->score('PMO announces new scheme for farmers today', $body), 'entity_support')->status->value);
+    }
+
     public function testT40CaselessHeadlineWithoutLatinOrTagsIsNa(): void
     {
         $r = $this->rule($this->score('रिज़र्व बैंक ने रेपो दर नहीं बदली', 'रिज़र्व बैंक ने बुधवार को रेपो दर में कोई बदलाव नहीं किया।', [], 'hi_IN'), 'entity_support');
