@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `wp headline-options reset-usage` now works as documented. 0.1.0 registered
+  it only as `reset_usage`, which stays as an alias.
+
 ## [0.1.0] - 2026-11-18
 
 ### Added
