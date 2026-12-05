@@ -175,6 +175,9 @@ final class Cli
      * [--yes]
      * : Do not ask for confirmation.
      *
+     * @subcommand reset-usage
+     * @alias reset_usage
+     *
      * @param list<string>          $args
      * @param array<string, string> $assoc
      */
