@@ -25,7 +25,7 @@
         <exclude-pattern>headline-options.php</exclude-pattern>
     </rule>
     <rule ref="PSR1.Methods.CamelCapsMethodName.NotCamelCaps">
-        <!-- WP-CLI maps reset_usage to the reset-usage subcommand. -->
+        <!-- WP-CLI method names; @subcommand gives reset_usage its hyphenated name. -->
         <exclude-pattern>src/WordPress/Cli.php</exclude-pattern>
     </rule>
 </ruleset>

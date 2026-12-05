@@ -153,6 +153,46 @@ final class RulesTest extends TestCase
         self::assertStringContainsString('1997 (year)', $year->reason);
     }
 
+    public function testT38DigitsGluedToLettersAreNotFigures(): void
+    {
+        // Issue 9: "COVID19" is a name. Before the fix it read as the figure 19.
+        $body = 'Covid cases rise sharply in the city today, health officials said. Hospitals are on alert.';
+        $r = $this->score('COVID19 cases rise sharply in the city today now', $body);
+        self::assertSame('na', $this->rule($r, 'numeral_presence')->status->value);
+        self::assertSame('na', $this->rule($r, 'numeral_support')->status->value);
+        // The reverse error: a "19" glued into the article no longer supports a headline figure.
+        $reverse = $this->rule($this->score('19 new cases reported in the city', 'The COVID19 ward in the city is full.'), 'numeral_support');
+        self::assertSame('fail', $reverse->status->value);
+        self::assertStringContainsString('19', $reverse->reason);
+        // A real figure is still checked, and a rupee amount still counts.
+        self::assertSame('pass', $this->rule($this->score('12 dead in city fire', 'Officials said 12 people died.'), 'numeral_support')->status->value);
+        self::assertSame('fail', $this->rule($this->score('Rs500 fine for littering', 'A fine of Rs 200 applies.'), 'numeral_support')->status->value);
+        self::assertSame('pass', $this->rule($this->score('Rs500 fine for littering', 'A fine of Rs 500 applies.'), 'numeral_support')->status->value);
+    }
+
+    public function testT38GluedDecimalLeavesNoTail(): void
+    {
+        // Review of the glued-digits fix: "PM2.5" left a stray "5" that the article could not support.
+        $body = 'Delhi recorded a PM 2.5 reading of 400 on Monday, the pollution board said. Schools stayed shut across the city.';
+        $r = $this->score('Delhi PM2.5 levels hit 400 today', $body);
+        self::assertSame('pass', $this->rule($r, 'numeral_support')->status->value);
+        self::assertSame(83, $r->toArray()['total']);
+        // A Chinese figure is still checked against the article.
+        $zh = $this->rule($this->score('共有100人死亡', '当局说共有200人死亡。', [], 'zh_CN'), 'numeral_support');
+        self::assertSame('fail', $zh->status->value);
+        self::assertStringContainsString('100', $zh->reason);
+    }
+
+    public function testT38FiscalPeriodIsAFigure(): void
+    {
+        // QA review: "FY25 profit" against an article that says FY24 must not pass.
+        $body = 'The company reported its FY24 profit on Monday, the filing said. Shares rose in early trade.';
+        $wrong = $this->rule($this->score('Company reports FY25 profit as shares rise', $body), 'numeral_support');
+        self::assertSame('fail', $wrong->status->value);
+        self::assertStringContainsString('25', $wrong->reason);
+        self::assertSame('pass', $this->rule($this->score('Company reports FY24 profit as shares rise', $body), 'numeral_support')->status->value);
+    }
+
     public function testT39EntitySupport(): void
     {
         $fail = $this->rule($this->score('Reserve Bank holds rates as Modi visits Mumbai'), 'entity_support');
