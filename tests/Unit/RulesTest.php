@@ -183,6 +183,16 @@ final class RulesTest extends TestCase
         self::assertStringContainsString('100', $zh->reason);
     }
 
+    public function testT38FiscalPeriodIsAFigure(): void
+    {
+        // QA review: "FY25 profit" against an article that says FY24 must not pass.
+        $body = 'The company reported its FY24 profit on Monday, the filing said. Shares rose in early trade.';
+        $wrong = $this->rule($this->score('Company reports FY25 profit as shares rise', $body), 'numeral_support');
+        self::assertSame('fail', $wrong->status->value);
+        self::assertStringContainsString('25', $wrong->reason);
+        self::assertSame('pass', $this->rule($this->score('Company reports FY24 profit as shares rise', $body), 'numeral_support')->status->value);
+    }
+
     public function testT39EntitySupport(): void
     {
         $fail = $this->rule($this->score('Reserve Bank holds rates as Modi visits Mumbai'), 'entity_support');

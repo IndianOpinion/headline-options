@@ -14,7 +14,7 @@ namespace IndianOpinion\HeadlineOptions\Text;
  * Numbers are never parsed as floats.
  *
  * Digits glued to a letter on their left are part of a name, not a figure:
- * `COVID19`, `iPhone16`, `G20`, `Q3`, `PM2.5`. The whole glued run is the
+ * `COVID19`, `iPhone16`, `G20`, `A320`, `PM2.5`. The whole glued run is the
  * name, including a decimal (`PM2.5`) or digits after a comma (`G20,000`),
  * so no tail of it comes back as a number. A comma followed by digits and a
  * letter ends the name (`iPhone16,256GB` gives 256), and so does any space
@@ -25,9 +25,11 @@ namespace IndianOpinion\HeadlineOptions\Text;
  *
  * Exceptions that keep the figure: a currency short form standing as its own
  * word (`Rs500`, `rs500`, `Re1`, `INR500`, `PKR500`, `Tk500`, `Rp5000`,
- * `रु500`, `रू500`) and an `x` between two figures (`10x20`). Letters on the
- * right (`10km`, `2nd`, `1990s`, `5G`) and any separator on the left
- * (`COVID-19`, `Rs.500`, `₹500`) leave the number in place.
+ * `रु500`, `रू500`), an `x` between two figures (`10x20`), and a fiscal or
+ * calendar period (`FY24`, `FY2025`, `CY25`, `Q3`, `H1`, `Q3FY25`; see
+ * PERIOD). Letters on the right (`10km`, `2nd`, `1990s`, `5G`) and any
+ * separator on the left (`COVID-19`, `Rs.500`, `₹500`) leave the number in
+ * place.
  */
 final class Numbers
 {
@@ -43,6 +45,22 @@ final class Numbers
         . '|(?<=(?<![\p{L}\p{M}])(?:रु|रू))'
         . '|(?<=(?<![\p{L}\p{M}])(?i:inr|usd|eur|gbp|aed|pkr|npr|lkr|bdt))';
 
+    /**
+     * A fiscal or calendar period whose digits are a figure: `FY` or `CY`
+     * with two or four digits, `Q` with 1 to 4, `H` with 1 or 2, and a
+     * quarter or half glued to a year (`Q3FY25`). The prefix must be the
+     * whole word in capitals: `fy24`, `XFY24`, `Q7`, `H5N1`, `H1B` and
+     * `Q3.5` are still names. Each lookbehind branch has a fixed length.
+     */
+    private const PERIOD_END = '(?![\p{L}\p{M}\p{Nd}]|[.,]\p{Nd})';
+
+    private const PERIOD = '(?<period>'
+        . '(?:(?<=(?<![\p{L}\p{M}\p{Nd}])(?:FY|CY))|(?<=(?<![\p{L}\p{M}\p{Nd}])(?:Q[1-4]|H[12])(?:FY|CY)))'
+        . '(?:[0-9]{4}|[0-9]{2})' . self::PERIOD_END
+        . '|(?:(?<=(?<![\p{L}\p{M}\p{Nd}])Q)[1-4]|(?<=(?<![\p{L}\p{M}\p{Nd}])H)[12])'
+        . '(?:(?=(?:FY|CY)(?:[0-9]{4}|[0-9]{2})' . self::PERIOD_END . ')|' . self::PERIOD_END . ')'
+        . ')';
+
     private const PATTERN = '/(?:'
         // A figure: nothing glued on the left, or a currency short form, or
         // an "x" between two figures.
@@ -53,6 +71,8 @@ final class Numbers
         . '|(?<spaced>\d{1,3}(?:[\x{2009}\x{202F}]\d{3})+)'
         . '|(?<plain>\d+)'
         . ')(?<decimal>[.,]\d+)?(?![\d])'
+        // Or a fiscal or calendar period such as FY24 or Q3.
+        . '|' . self::PERIOD
         // Or a name: the whole digit run glued to a letter of a spaced
         // script, matched only so that it is skipped as one piece.
         . '|(?<=[\p{L}\p{M}])(?<![' . self::NO_SPACE . '])'
@@ -72,6 +92,10 @@ final class Numbers
         }
         $out = [];
         foreach ($matches as $m) {
+            if (($m['period'] ?? '') !== '') {
+                $out[] = $m['period'];
+                continue;
+            }
             if (isset($m['glued'])) {
                 // A name such as COVID19 or PM2.5: skipped as one piece.
                 continue;

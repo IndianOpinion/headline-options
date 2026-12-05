@@ -9,13 +9,19 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - Digits glued to any letter of a spaced script on their left (`COVID19`,
-  `iPhone16`, `G20`, `Q3`, `PM2.5`, `Under19`, `Top10`, `MP3`) are no longer
-  read as numbers, so the numeral rules stop crediting and failing on them.
-  The whole glued run is skipped, so `PM2.5` leaves no stray `5`. A currency
-  short form (`Rs500`, `Re1`, `INR500`, `PKR500`, `Tk500`, `Rp5000`, `रु500`)
-  and an `x` between figures (`10x20`) still make a number, and digits next
-  to Chinese, Japanese, Korean, Thai or similar characters are still read
-  as figures. Applies to headline and article alike.
+  `iPhone16`, `G20`, `A320`, `PM2.5`, `Under19`, `Top10`, `MP3`) are no
+  longer read as numbers, so the numeral rules stop crediting and failing on
+  them. The whole glued run is skipped, so `PM2.5` leaves no stray `5`. A
+  currency short form (`Rs500`, `Re1`, `INR500`, `PKR500`, `Tk500`,
+  `Rp5000`, `रु500`), an `x` between figures (`10x20`) and a fiscal or
+  calendar period (`FY24`, `FY2025`, `CY25`, `Q1` to `Q4`, `H1`, `H2`,
+  `Q3FY25`, upper case only) still make a number, and digits next to
+  Chinese, Japanese, Korean, Thai or similar characters are still read as
+  figures. Applies to headline and article alike.
+- No longer checked: a number written straight after letters, unless the
+  letters are one of the currency short forms or period prefixes above. A
+  headline that says `iPhone17` when the article says `iPhone16`, or
+  `Top20` when it says `Top10`, now passes the numeral rules.
 
 ## [0.1.0] - 2026-11-18
 
