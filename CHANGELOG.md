@@ -11,6 +11,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `wp headline-options reset-usage` now works as documented. 0.1.0 registered
   it only as `reset_usage`, which stays as an alias.
 
+- `examples/score-without-wordpress.php` runs on a fresh clone. It loads
+  `bootstrap.php`, which falls back to the plugin's own autoloader when there
+  is no `vendor/`, instead of requiring `vendor/autoload.php`.
+
 ## [0.1.0] - 2026-11-18
 
 ### Added
