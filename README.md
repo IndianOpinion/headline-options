@@ -25,15 +25,35 @@ Measured result: in a plain Hindi news sentence 37% of the Devanagari code point
 
 Requirements: WordPress 6.4 or later, PHP 8.1 or later with `ext-mbstring`. `ext-intl` is optional (grapheme length and NFC). Runtime dependency: [`indianopinion/llm-json-php`](https://github.com/IndianOpinion/llm-json-php) for the model call, unless you plug in your own caller (see FAQ). Optional: [`indianopinion/script-share`](https://github.com/IndianOpinion/script-share) for the script check, [spend-meter](https://github.com/IndianOpinion/spend-meter) and [prompt-library](https://github.com/IndianOpinion/prompt-library) when active.
 
-**With Composer.** The sibling packages are not on Packagist yet, so add them as VCS repositories:
+**With Composer.** Neither this package nor llm-json-php is on Packagist yet (the listing is pending), so tell Composer where both live first. The package type is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where WordPress never loads it, unless the project uses [`composer/installers`](https://github.com/composer/installers). This package does not pull that in, so the project has to. Run these where your site's `composer.json` is (run `composer init` first if there is none):
 
 ```sh
-composer config repositories.llm-json-php vcs https://github.com/IndianOpinion/llm-json-php
-composer config repositories.headline-options vcs https://github.com/IndianOpinion/headline-options
+composer config repositories.llm-json-php '{"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php", "no-api": true}'
+composer config repositories.headline-options '{"type": "vcs", "url": "https://github.com/IndianOpinion/headline-options", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
 composer require indianopinion/headline-options
 ```
 
-The package type is `wordpress-plugin`, so `composer/installers` puts it in your plugins directory. To turn on the script check, also add `indianopinion/script-share` the same way. It is never bundled.
+- llm-json-php needs its own entry because Composer reads `repositories` only from the project's `composer.json`, never from a dependency's.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer 2.2 and later refuse to run a plugin that `allow-plugins` does not list. Without that line, `composer require composer/installers` stops with "blocked by your allow-plugins config" when it cannot ask (CI, scripts, `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in `wp-content/plugins/headline-options/` relative to `composer.json`. That is your site's plugins folder only when `composer.json` sits in the WordPress root (next to `wp-config.php`). If it sits elsewhere, say where the plugins folder is **before** requiring the plugin, with the path relative to `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the plugin, so there only the two `repositories` lines and the last command are needed.
+- `"no-api": true` makes Composer read the repositories with git over HTTPS instead of the GitHub API. A plain `vcs` entry reads every branch and tag through the API, which allows anonymous callers 60 requests an hour, so it often fails without a GitHub token on shared machines and CI runners. With `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+To turn on the script check, add `indianopinion/script-share` the same way. It is never bundled.
+
+```sh
+composer config repositories.script-share '{"type": "vcs", "url": "https://github.com/IndianOpinion/script-share", "no-api": true}'
+composer require indianopinion/script-share
+```
+
+llm-json-php and script-share are plain Composer libraries, so they land in the project's `vendor/` folder, not inside the plugin folder. The plugin loads a `vendor/autoload.php` only from its own folder, which this install does not create, so it finds them only on a site that loads the project's `vendor/autoload.php` before plugins load. Bedrock does. On a plain WordPress site, add it to `wp-config.php` above the line that loads `wp-settings.php`, with the path to your `vendor/` folder, for example `require_once __DIR__ . '/vendor/autoload.php';` when `composer.json` is in the WordPress root, or `require_once __DIR__ . '/../vendor/autoload.php';` for WordPress in `web/`. Otherwise the plugin stays active and scoring works, but generation is off with a notice that the model library is missing, and the script check stays off. Then activate the plugin. When the Packagist listing is live, the `repositories` entries can go.
 
 **Without Composer at runtime.** Copy the plugin folder to `wp-content/plugins/headline-options/`. Then either run `composer install --no-dev` once in that folder (it fetches llm-json-php into `vendor/`), or copy llm-json-php to `lib/llm-json-php/` inside the plugin folder: its `bootstrap.php` is loaded when there is no `vendor/`. Activate the plugin. Without the library the plugin stays active, scoring works, and generation is disabled with a notice that names the missing package.
 
