@@ -8,10 +8,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
-- Digits glued to letters on their left (`COVID19`, `iPhone16`, `G20`, `Q3`)
-  are no longer read as numbers, so the numeral rules stop crediting and
-  failing on them. A currency abbreviation (`Rs500`, `INR500`) still makes
-  an amount. Applies to headline and article alike.
+- Digits glued to any letter of a spaced script on their left (`COVID19`,
+  `iPhone16`, `G20`, `Q3`, `PM2.5`, `Under19`, `Top10`, `MP3`) are no longer
+  read as numbers, so the numeral rules stop crediting and failing on them.
+  The whole glued run is skipped, so `PM2.5` leaves no stray `5`. A currency
+  short form (`Rs500`, `Re1`, `INR500`, `PKR500`, `Tk500`, `Rp5000`, `रु500`)
+  and an `x` between figures (`10x20`) still make a number, and digits next
+  to Chinese, Japanese, Korean, Thai or similar characters are still read
+  as figures. Applies to headline and article alike.
 
 ## [0.1.0] - 2026-11-18
 

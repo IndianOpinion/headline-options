@@ -170,6 +170,19 @@ final class RulesTest extends TestCase
         self::assertSame('pass', $this->rule($this->score('Rs500 fine for littering', 'A fine of Rs 500 applies.'), 'numeral_support')->status->value);
     }
 
+    public function testT38GluedDecimalLeavesNoTail(): void
+    {
+        // Review of the glued-digits fix: "PM2.5" left a stray "5" that the article could not support.
+        $body = 'Delhi recorded a PM 2.5 reading of 400 on Monday, the pollution board said. Schools stayed shut across the city.';
+        $r = $this->score('Delhi PM2.5 levels hit 400 today', $body);
+        self::assertSame('pass', $this->rule($r, 'numeral_support')->status->value);
+        self::assertSame(83, $r->toArray()['total']);
+        // A Chinese figure is still checked against the article.
+        $zh = $this->rule($this->score('共有100人死亡', '当局说共有200人死亡。', [], 'zh_CN'), 'numeral_support');
+        self::assertSame('fail', $zh->status->value);
+        self::assertStringContainsString('100', $zh->reason);
+    }
+
     public function testT39EntitySupport(): void
     {
         $fail = $this->rule($this->score('Reserve Bank holds rates as Modi visits Mumbai'), 'entity_support');
