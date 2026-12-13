@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The settings group capability filter keeps a value set by a policy
+  filter that ran first, such as `do_not_allow`. It used to throw the
+  incoming value away and put `manage_options` back, so a site policy could
+  not stop an administrator saving the settings and the API key.
+
 - `wp headline-options reset-usage` now works as documented. 0.1.0 registered
   it only as `reset_usage`, which stays as an alias.
 
