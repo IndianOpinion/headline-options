@@ -34,6 +34,12 @@ final class Services
 {
     public const SETTINGS_OPTION = 'headline_options_settings';
     public const KEY_OPTION = 'headline_options_key';
+    /**
+     * Prefix for the model client's cooldown, failure, hold and counter keys,
+     * so this plugin's state is not shared with other plugins that use the
+     * same library with its default prefix.
+     */
+    public const STORE_KEY_PREFIX = 'headline_options_llm';
 
     private static ?self $instance = null;
 
@@ -166,6 +172,7 @@ final class Services
         $storeClass = 'IndianOpinion\\LlmJson\\Store\\WordPressTransientStore';
         $transport = (function_exists('wp_remote_post') && class_exists($transportClass)) ? new $transportClass() : null;
         $client = Client::create($chain, $transport);
+        $client = $client->withOptions($client->options()->withStoreKeyPrefix(self::STORE_KEY_PREFIX));
         if (class_exists($storeClass) && function_exists('get_transient')) {
             try {
                 $client = $client->withStore(new $storeClass());

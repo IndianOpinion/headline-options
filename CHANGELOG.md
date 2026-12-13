@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The model client keeps its cooldown, failure, hold and counter state under
+  its own store key prefix, `headline_options_llm`. 0.1.0 used the library
+  default, so another plugin using the same library, key and model could put
+  headline generation on cooldown, and the other way round. Uninstall now
+  removes those transient rows too. State written under the old default
+  prefix is no longer read and expires on its own.
+
 - `wp headline-options reset-usage` now works as documented. 0.1.0 registered
   it only as `reset_usage`, which stays as an alias.
 

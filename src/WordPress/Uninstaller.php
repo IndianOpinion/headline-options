@@ -37,6 +37,26 @@ final class Uninstaller
             self::site();
         }
         delete_metadata('user', 0, Editor::USER_META_SKIP_CONFIRM, '', true);
+        self::networkTransients();
+    }
+
+    /**
+     * On multisite the model client keeps its state in site transients,
+     * which live once for the whole network.
+     */
+    private static function networkTransients(): void
+    {
+        global $wpdb;
+        if (!is_multisite() || !$wpdb instanceof \wpdb) {
+            return;
+        }
+        foreach (['_site_transient_', '_site_transient_timeout_'] as $kind) {
+            $like = $wpdb->esc_like($kind . Services::STORE_KEY_PREFIX . '.') . '%';
+            $sql = $wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->sitemeta, $like);
+            if (is_string($sql)) {
+                $wpdb->query($sql);
+            }
+        }
     }
 
     private static function site(): void
@@ -48,10 +68,17 @@ final class Uninstaller
         delete_post_meta_by_key(SetStore::META_KEY);
         global $wpdb;
         if ($wpdb instanceof \wpdb) {
-            $like = $wpdb->esc_like(PostLock::PREFIX) . '%';
-            $sql = $wpdb->prepare('DELETE FROM %i WHERE option_name LIKE %s', $wpdb->options, $like);
-            if (is_string($sql)) {
-                $wpdb->query($sql);
+            $prefixes = [
+                PostLock::PREFIX,
+                '_transient_' . Services::STORE_KEY_PREFIX . '.',
+                '_transient_timeout_' . Services::STORE_KEY_PREFIX . '.',
+            ];
+            foreach ($prefixes as $prefix) {
+                $like = $wpdb->esc_like($prefix) . '%';
+                $sql = $wpdb->prepare('DELETE FROM %i WHERE option_name LIKE %s', $wpdb->options, $like);
+                if (is_string($sql)) {
+                    $wpdb->query($sql);
+                }
             }
         }
     }

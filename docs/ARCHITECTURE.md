@@ -164,8 +164,15 @@ including the rulings on the open questions of `docs/PRD.md` section 13.
   is present and did not allow the spend.
 - **Transport and store.** The default client uses llm-json-php's
   `WordPressTransport` and `WordPressTransientStore` when available. The
-  filter `headline_options_llm_client` can replace the client (tests use it
-  to inject the library's mock transport).
+  store key prefix is `headline_options_llm`, not the library default, so
+  cooldowns, failure counts and holds are not shared with other plugins on
+  the same site or network that use the library with its default prefix.
+  On multisite the store uses site transients, so the state is shared by
+  the sites of one network that use the same key and model, which is the
+  same provider account. Uninstall removes the prefixed transient rows from
+  the options table of every site and, on multisite, from the network
+  table. The filter `headline_options_llm_client` can replace the client
+  (tests use it to inject the library's mock transport).
 - **Confirm preference.** Stored as the user meta
   `headline_options_skip_confirm` (registered, `show_in_rest`, writable only
   by that user), because a boolean false is stored as an empty string in
