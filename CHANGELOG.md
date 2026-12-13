@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The `headline_options_skip_confirm` user preference no longer appears in
+  REST user responses for other people. It is kept only for the user
+  themselves and for someone who may edit that user. Anonymous callers
+  could read it from `/wp/v2/users/<id>` for any user with published posts.
+
 - `wp headline-options reset-usage` now works as documented. 0.1.0 registered
   it only as `reset_usage`, which stays as an alias.
 

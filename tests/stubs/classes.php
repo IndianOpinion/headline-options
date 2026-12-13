@@ -84,6 +84,11 @@ class WP_REST_Response
         return $this->data;
     }
 
+    public function set_data(mixed $data): void
+    {
+        $this->data = $data;
+    }
+
     public function get_status(): int
     {
         return $this->status;
@@ -93,6 +98,13 @@ class WP_REST_Response
     public function get_headers(): array
     {
         return $this->headers;
+    }
+}
+
+class WP_User
+{
+    public function __construct(public int $ID = 0)
+    {
     }
 }
 

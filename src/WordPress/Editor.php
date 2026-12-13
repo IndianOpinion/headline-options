@@ -22,6 +22,37 @@ final class Editor
         add_action('enqueue_block_editor_assets', [$this, 'blockAssets']);
         add_action('add_meta_boxes', [$this, 'metaBox'], 10, 2);
         add_action('init', [self::class, 'registerMeta']);
+        add_filter('rest_prepare_user', [self::class, 'hideSkipConfirm'], 10, 2);
+    }
+
+    /**
+     * The skip-confirm preference is registered for REST so the panel can
+     * save it through /wp/v2/users/me. Core then also shows it in every
+     * user response, to anyone who can see that user, and auth_callback
+     * only guards writes. Keep it in the response only for the user
+     * themselves and for someone who may edit that user.
+     *
+     * @param mixed $response
+     * @param mixed $user
+     * @return mixed
+     */
+    public static function hideSkipConfirm($response, $user)
+    {
+        if (!$response instanceof \WP_REST_Response || !$user instanceof \WP_User) {
+            return $response;
+        }
+        $data = $response->get_data();
+        if (!is_array($data) || !is_array($data['meta'] ?? null) || !array_key_exists(self::USER_META_SKIP_CONFIRM, $data['meta'])) {
+            return $response;
+        }
+        $userId = (int) $user->ID;
+        if ($userId > 0 && ($userId === get_current_user_id() || current_user_can('edit_user', $userId))) {
+            return $response;
+        }
+        unset($data['meta'][self::USER_META_SKIP_CONFIRM]);
+        $response->set_data($data);
+
+        return $response;
     }
 
     public static function registerMeta(): void

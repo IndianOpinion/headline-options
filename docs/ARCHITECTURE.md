@@ -169,7 +169,10 @@ including the rulings on the open questions of `docs/PRD.md` section 13.
 - **Confirm preference.** Stored as the user meta
   `headline_options_skip_confirm` (registered, `show_in_rest`, writable only
   by that user), because a boolean false is stored as an empty string in
-  WordPress meta and would read as "not set".
+  WordPress meta and would read as "not set". It is in REST so the panel can
+  save it through `/wp/v2/users/me`; the editor reads it from PHP. Core would
+  also show it in every user response, so a `rest_prepare_user` filter
+  removes it unless the caller is that user or may edit that user.
 - **Classic editor detection.** The meta box is added only when
   `use_block_editor_for_post()` is false, so block editor users do not get
   both.
