@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace IndianOpinion\HeadlineOptions\WordPress;
 
 use IndianOpinion\HeadlineOptions\Clock;
+use IndianOpinion\HeadlineOptions\Generation\EndpointGuard;
 use IndianOpinion\HeadlineOptions\Generation\ErrorLog;
 use IndianOpinion\HeadlineOptions\Generation\Generator;
 use IndianOpinion\HeadlineOptions\Generation\LlmJsonCaller;
@@ -153,6 +154,9 @@ final class Services
             if ($provider === 'compatible' && $settings->string('base_url') === '') {
                 return ['caller' => null, 'reason' => 'no_url'];
             }
+            if ($provider === 'compatible' && !self::baseUrlAllowed($settings->string('base_url'))) {
+                return ['caller' => null, 'reason' => 'unsafe_url'];
+            }
             if ($settings->list('models') === []) {
                 return ['caller' => null, 'reason' => 'no_model'];
             }
@@ -179,6 +183,22 @@ final class Services
         }
 
         return ['caller' => new LlmJsonCaller($client, $chain), 'reason' => ''];
+    }
+
+    /**
+     * Whether the compatible base URL may be called: https to a public
+     * address, unless `headline_options_allow_local_base_url` returns true
+     * (for a provider on this machine or the local network). The opt-in is
+     * a filter, not a setting, so a site administrator on a network cannot
+     * turn it on from the settings screen.
+     */
+    public static function baseUrlAllowed(string $url): bool
+    {
+        if (Hooks::filter('headline_options_allow_local_base_url', false, $url) === true) {
+            return true;
+        }
+
+        return EndpointGuard::allows($url);
     }
 
     public function generator(?Settings $settings = null): Generator
