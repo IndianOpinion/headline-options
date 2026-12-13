@@ -101,6 +101,7 @@ class wpdb
     /** @var list<string> */
     public static array $queries = [];
     public string $options = 'wp_options';
+    public string $sitemeta = 'wp_sitemeta';
 
     public function esc_like(string $text): string
     {
@@ -112,7 +113,7 @@ class wpdb
         foreach ($args as $arg) {
             $query = preg_replace('/%[si]/', "'" . addslashes((string) $arg) . "'", $query, 1) ?? $query;
         }
-        $query = str_replace("'wp_options'", 'wp_options', $query);
+        $query = str_replace(["'wp_options'", "'wp_sitemeta'"], ['wp_options', 'wp_sitemeta'], $query);
 
         return $query;
     }
