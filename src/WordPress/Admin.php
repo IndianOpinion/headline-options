@@ -23,7 +23,26 @@ final class Admin
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'settings']);
         add_action('admin_notices', [$this, 'notices']);
-        add_filter('option_page_capability_' . self::GROUP, static fn (): string => PostContext::manageCapability());
+        add_filter('option_page_capability_' . self::GROUP, [self::class, 'optionPageCapability'], 10, 1);
+    }
+
+    /**
+     * Capability options.php checks before it saves this settings group.
+     *
+     * Core passes `manage_options`. Any other value came from a policy
+     * filter that ran before this one (for example `do_not_allow`), and that
+     * value is kept. The plugin's own capability only fills in when no
+     * policy has spoken.
+     *
+     * @param mixed $capability
+     */
+    public static function optionPageCapability($capability = 'manage_options'): string
+    {
+        if (is_string($capability) && $capability !== '' && $capability !== 'manage_options') {
+            return $capability;
+        }
+
+        return PostContext::manageCapability();
     }
 
     public function menu(): void
