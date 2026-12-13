@@ -8,6 +8,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The compatible provider base URL must use https and resolve only to
+  public addresses. A loopback, private, link-local, carrier-grade NAT,
+  reserved or IPv6 unique-local address, a host with any such address, or
+  plain http is refused each time the caller is built, before any request,
+  and the settings screen says why. A provider on the same machine or the
+  local network needs the new filter `headline_options_allow_local_base_url`
+  to return true. It is a filter and not a setting, so a site administrator
+  on a network cannot switch it on.
+
 - `wp headline-options reset-usage` now works as documented. 0.1.0 registered
   it only as `reset_usage`, which stays as an alias.
 

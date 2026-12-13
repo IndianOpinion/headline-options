@@ -295,6 +295,9 @@ final class Generator
     {
         return match ($reason) {
             'library_missing' => 'The model library indianopinion/llm-json-php is missing. Run composer install in the plugin folder, or install a release zip.',
+            'unsafe_url' => 'The compatible base URL is refused: it must use https and reach a public address, '
+                . 'not a private, loopback, link-local or reserved one. '
+                . 'A provider on this machine or the local network needs the headline_options_allow_local_base_url filter.',
             default => 'No model provider is set up.',
         };
     }

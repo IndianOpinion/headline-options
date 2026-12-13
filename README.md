@@ -82,7 +82,7 @@ Settings live under **Settings, Headline options** (capability `manage_options`,
 |---|---|---|---|
 | Generation enabled | off | on, off | `HEADLINE_OPTIONS_DISABLED` true locks it off |
 | Provider | OpenRouter | OpenRouter, OpenAI, OpenAI-compatible URL | |
-| Compatible base URL | empty | `https://` URL | Only for the compatible provider |
+| Compatible base URL | empty | `https://` URL to a public address | Only for the compatible provider. A private, loopback, link-local or reserved address, or plain `http`, is refused unless the `headline_options_allow_local_base_url` filter returns true |
 | Provider key | none | | Write-only, shown masked. `HEADLINE_OPTIONS_PROVIDER_KEY` wins |
 | Model chain | empty | 1 to 3 model ids | Tried in order by llm-json-php |
 | Candidates per click | 5 | 3 to 10 | |
@@ -158,7 +158,7 @@ Functions: `headline_options_score($headline, $content, $context)`, `headline_op
 
 Actions: `headline_options_generated` (set), `headline_options_failed` (post id, code, message), `headline_options_chosen` (post id, set id, index, user id), `headline_options_cap_reached` (scope, count, cap), `headline_options_log` (level, message, context).
 
-Filters: `headline_options_post_types`, `headline_options_capability`, `headline_options_manage_capability`, `headline_options_post_language`, `headline_options_input_text`, `headline_options_prompt`, `headline_options_caller`, `headline_options_chain`, `headline_options_llm_client`, `headline_options_rules`, `headline_options_weights`, `headline_options_length_bounds`, `headline_options_clickbait_terms`, `headline_options_withheld_patterns`, `headline_options_number_words`, `headline_options_known_entities`, `headline_options_bands`, `headline_options_daily_cap` and `headline_options_user_cap` (can only lower), `headline_options_sets_kept`.
+Filters: `headline_options_post_types`, `headline_options_capability`, `headline_options_manage_capability`, `headline_options_post_language`, `headline_options_input_text`, `headline_options_prompt`, `headline_options_caller`, `headline_options_chain`, `headline_options_llm_client`, `headline_options_allow_local_base_url` (true lets the compatible base URL reach this machine or the local network, or use plain http), `headline_options_rules`, `headline_options_weights`, `headline_options_length_bounds`, `headline_options_clickbait_terms`, `headline_options_withheld_patterns`, `headline_options_number_words`, `headline_options_known_entities`, `headline_options_bands`, `headline_options_daily_cap` and `headline_options_user_cap` (can only lower), `headline_options_sets_kept`.
 
 REST (namespace `headline-options/v1`): `POST /posts/{id}/generate`, `POST /posts/{id}/score`, `GET /posts/{id}/sets`, `POST /posts/{id}/choice`, `GET /status`. Error codes: `headline_options_disabled`, `_not_configured`, `_too_short`, `_busy`, `_daily_cap`, `_user_cap`, `_rate_limited`, `_meter_refused`, `_provider_failed`, `_provider_credit`, `_refused`, `_no_candidates`, `_storage`, `_bad_input`, `_no_time` (all prefixed `headline_options`).
 
@@ -186,6 +186,7 @@ Exit codes: 0 success, 1 error, 3 disabled, 4 capped.
 - The script check needs script-share. Without it the rule is not applicable and the settings screen says so.
 - Caps count generations, not money. Money caps are spend-meter's job when it is active.
 - SEO titles, social titles and slugs are out of scope.
+- The compatible base URL is checked against public addresses each time a model caller is built, but the request is not pinned to the checked address. A DNS answer that changes between the check and the connection is not caught; outbound firewall rules are the backstop.
 
 ## FAQ
 

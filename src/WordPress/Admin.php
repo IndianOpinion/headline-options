@@ -270,6 +270,9 @@ final class Admin
         if ($resolved['reason'] === 'library_missing') {
             $out[] = ['error', 'Headline options: ' . Generator::notConfiguredMessage('library_missing') . ' Scoring still works.'];
         }
+        if ($resolved['reason'] === 'unsafe_url') {
+            $out[] = ['error', 'Headline options: ' . Generator::notConfiguredMessage('unsafe_url') . ' Scoring still works.'];
+        }
         if ($services->errorLog()->creditNotice()) {
             $out[] = ['warning', 'Headline options: the model provider reported that its credit is exhausted. Suggestions will fail until it is topped up.'];
         }
