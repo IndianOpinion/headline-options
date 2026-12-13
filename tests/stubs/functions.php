@@ -214,6 +214,25 @@ function register_meta(string $type, string $key, array $args): bool
     return true;
 }
 
+function get_user_by(string $field, mixed $value): \WP_User|false
+{
+    if ($field === 'email' && is_string($value) && preg_match('/^user(\d+)@example\.test$/', $value, $m) === 1) {
+        return new \WP_User((int) $m[1]);
+    }
+
+    return false;
+}
+
+function delete_user_meta(int $id, string $key, mixed $value = ''): bool
+{
+    if (!isset(S::$userMeta[$id][$key])) {
+        return false;
+    }
+    unset(S::$userMeta[$id][$key]);
+
+    return true;
+}
+
 function get_user_meta(int $id, string $key = '', bool $single = false): mixed
 {
     return S::$userMeta[$id][$key] ?? ($single ? '' : []);

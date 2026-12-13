@@ -24,6 +24,7 @@ final class Plugin
             (new RestController())->register();
         });
         (new Editor($pluginFile))->register();
+        (new Privacy())->register();
         if (is_admin()) {
             (new Admin())->register();
         }

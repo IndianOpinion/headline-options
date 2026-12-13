@@ -62,6 +62,16 @@ final class SetStore
     }
 
     /**
+     * Store the given sets as they are (used by the privacy eraser).
+     *
+     * @param list<array<string, mixed>> $sets
+     */
+    public function replace(int $postId, array $sets): bool
+    {
+        return $this->write($postId, array_values($sets));
+    }
+
+    /**
      * @param list<array<string, mixed>> $sets
      */
     private function write(int $postId, array $sets): bool
