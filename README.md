@@ -129,7 +129,7 @@ click "Suggest headlines"
 - **Counted when attempted.** A model call counts against the caps when it is made, success or failure, because a failed call may still be billed. Refusals before the call (switch, too short, caps, meter) cost nothing.
 - **Atomic caps.** Day counters and the rate limit live in one option row that is changed only while a lock row is held. The lock is taken with `INSERT IGNORE` on the unique option name, so two requests at cap minus one cannot both pass.
 - **Generation fails closed, scoring fails open.** Every generation failure returns an error and leaves the headline alone. A scoring rule that breaks is reported as "not applicable" and the others still run.
-- **Stored:** settings, the key (autoload off), today's counters, the last error code and time, and the last five candidate sets per post (protected meta, not revisioned, not in REST post responses). Sets keep a hash of the content and of the prompt, never the text. Uninstall removes it all.
+- **Stored:** settings, the key (autoload off), today's counters, the last error code and time, and the last five candidate sets per post (protected meta, not revisioned, not in REST post responses). Sets keep a hash of the content and of the prompt, never the text. Uninstall removes it all. The personal data exporter and eraser (Tools, Export and Erase Personal Data) cover the sets a user asked for or chose from and the confirm preference: erasing deletes the preference and sets the user fields of those sets to 0, keeping the headline candidates, which are about the post.
 
 The design and every decision are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The requirements are in [`docs/PRD.md`](docs/PRD.md).
 

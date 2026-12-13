@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Personal data export and erasure now cover the plugin's data. The
+  exporter lists the candidate sets a user asked for or chose from, and
+  the `headline_options_skip_confirm` preference. The eraser deletes the
+  preference and sets `user_id` and `chosen_by` to 0 on those sets.
+
 - `wp headline-options reset-usage` now works as documented. 0.1.0 registered
   it only as `reset_usage`, which stays as an alias.
 

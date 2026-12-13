@@ -96,11 +96,19 @@ class WP_REST_Response
     }
 }
 
+class WP_User
+{
+    public function __construct(public int $ID = 0)
+    {
+    }
+}
+
 class wpdb
 {
     /** @var list<string> */
     public static array $queries = [];
     public string $options = 'wp_options';
+    public string $postmeta = 'wp_postmeta';
 
     public function esc_like(string $text): string
     {
@@ -110,9 +118,11 @@ class wpdb
     public function prepare(string $query, mixed ...$args): string
     {
         foreach ($args as $arg) {
-            $query = preg_replace('/%[si]/', "'" . addslashes((string) $arg) . "'", $query, 1) ?? $query;
+            $query = is_int($arg)
+                ? (preg_replace('/%d/', (string) $arg, $query, 1) ?? $query)
+                : (preg_replace('/%[si]/', "'" . addslashes((string) $arg) . "'", $query, 1) ?? $query);
         }
-        $query = str_replace("'wp_options'", 'wp_options', $query);
+        $query = str_replace(["'wp_options'", "'wp_postmeta'"], ['wp_options', 'wp_postmeta'], $query);
 
         return $query;
     }
@@ -135,6 +145,24 @@ class wpdb
         }
 
         return 0;
+    }
+
+    /** @return list<string> */
+    public function get_col(string $sql): array
+    {
+        self::$queries[] = $sql;
+        if (preg_match("/^SELECT post_id FROM wp_postmeta WHERE meta_key = '(.+)' ORDER BY post_id ASC LIMIT (\\d+) OFFSET (\\d+)$/", $sql, $m) !== 1) {
+            return [];
+        }
+        $ids = [];
+        foreach (\IndianOpinion\HeadlineOptions\Tests\Stubs\WpState::$postMeta[\IndianOpinion\HeadlineOptions\Tests\Stubs\WpState::$blog] ?? [] as $id => $meta) {
+            if (array_key_exists(stripslashes($m[1]), $meta)) {
+                $ids[] = (int) $id;
+            }
+        }
+        sort($ids);
+
+        return array_map('strval', array_slice($ids, (int) $m[3], (int) $m[2]));
     }
 
     public function get_var(string $sql): mixed
